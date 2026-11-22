@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Bakery.Translate
 {
     [CustomEditor(typeof(TranslationController))]
-    public class MasterSheetImporterEditor : Editor
+    public class TranslationControllerEditor : Editor
     {
         public override void OnInspectorGUI()
         {
