@@ -32,6 +32,7 @@ namespace Bakery.Translate
 
             try
             {
+                webClient.Encoding = System.Text.Encoding.UTF8;
                 request = webClient.DownloadStringTaskAsync(URL(sheetName));
             }
             catch (WebException)
