@@ -12,6 +12,8 @@ namespace Bakery.Translate
     {
         public string GoolgleSheetID;
 
+        public int TimeOut = 10;
+
         public const string URLFormat =
             @"https://docs.google.com/spreadsheets/d/{0}/gviz/tq?tqx=out:csv&sheet={1}";
 
@@ -39,9 +41,18 @@ namespace Bakery.Translate
             {
                 throw new Exception($"Bad URL '{URL(sheetName)}'");
             }
-
+            float startTime = Time.time;
+            Debug.Log($"Dowloading Csv sheet {sheetName}");
             while (!request.IsCompleted)
+            {
                 await Task.Delay(100);
+                Debug.Log(".");
+                if (Time.time - startTime > TimeOut)
+                {
+                    Debug.LogWarning("Request Timed Out");
+                    return null;
+                }
+            }
 
             try
             {
@@ -58,65 +69,5 @@ namespace Bakery.Translate
                 throw new Exception($"CSV line parsing failed");
             }
         }
-
-        // public async Task<List<List<string>>> Import(string sheetName)
-        // {
-        //     try
-        //     {
-        //         string[] lines = await DownloadCSV(sheetName);
-        //         List<List<string>> data = new();
-
-        //         for (var i = 0; i < lines.Length; i++)
-        //         {
-        //             List<string> fieldList = ParseCsvString(lines[i]);
-        //             data.Add(fieldList);
-        //         }
-        //         return data;
-        //     }
-        //     catch (Exception e)
-        //     {
-        //         Debug.LogWarning($"Import Failed: {sheetName}");
-        //         Debug.LogWarning(e.Message);
-        //     }
-        //     return null;
-        // }
-
-        // protected static List<string> ParseCsvString(string line)
-        // {
-        //     int index = 0;
-        //     List<string> stringList = new();
-
-        //     while (index < line.Length)
-        //     {
-        //         if (line[index] == '"')
-        //         {
-        //             int nextQuote = line.IndexOf('"', index + 1);
-        //             if (nextQuote == -1)
-        //                 throw new Exception(
-        //                     "Bad CSV Format (probably some return carriage in the story string)"
-        //                 );
-        //             stringList.Add(line[(index + 1)..nextQuote]);
-        //             index = nextQuote + 2;
-        //             continue;
-        //         }
-        //         int nextComma = line.IndexOf(',', index + 1);
-        //         if (line[index] == ',')
-        //         {
-        //             stringList.Add("");
-        //             index++;
-        //             continue;
-        //         }
-
-        //         if (nextComma == -1)
-        //         {
-        //             stringList.Add(line[index..]);
-        //             break;
-        //         }
-        //         stringList.Add(line[index..nextComma]);
-        //         index = nextComma + 1;
-        //     }
-
-        //     return stringList;
-        // }
     }
 }

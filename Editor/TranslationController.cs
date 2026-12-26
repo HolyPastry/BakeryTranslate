@@ -34,8 +34,13 @@ namespace Bakery.Translate
             Debug.Log("    LOCALIZATION SYNC             ");
 
             List<CsvEntry> masterTextEntries = await ImportMasterEntries();
-            UpdateMasterLocalizationTable(masterTextEntries);
+
+            foreach (var csvEntry in masterTextEntries)
+                UpdateMasterLocalizationTable(csvEntry);
+
             AssetDatabase.SaveAssets();
+            Debug.Log("     IMPORT PROCESS COMPLETED");
+            Debug.Log("==================================");
         }
 
         private async Task<List<CsvEntry>> ImportMasterEntries()
@@ -52,37 +57,34 @@ namespace Bakery.Translate
             return masterTextEntries;
         }
 
-        private void UpdateMasterLocalizationTable(List<CsvEntry> masterTextEntries)
+        private void UpdateMasterLocalizationTable(CsvEntry csvEntry)
         {
-            foreach (var csvEntry in masterTextEntries)
+            if (!GetTable(csvEntry, "en", out var table))
+                return;
+
+            var olderEntry = table.GetEntry(csvEntry.Reference);
+            bool isFuzzy =
+                olderEntry == null
+                || (olderEntry != null && olderEntry.LocalizedValue != csvEntry.MasterText);
+            var entry = table.GetEntry(csvEntry.Reference);
+            entry ??= table.AddEntry(csvEntry.Reference, csvEntry.MasterText);
+
+            entry.Value = csvEntry.MasterText;
+
+            var metaData = entry.GetMetadata<BakeryMetaData>();
+
+            if (metaData == null)
             {
-                if (GetTable(csvEntry, "en", out var table))
-                {
-                    var olderEntry = table.GetEntry(csvEntry.Reference);
-                    bool isFuzzy =
-                        olderEntry == null
-                        || (olderEntry != null && olderEntry.LocalizedValue != csvEntry.MasterText);
-                    var entry = table.GetEntry(csvEntry.Reference);
-                    entry ??= table.AddEntry(csvEntry.Reference, csvEntry.MasterText);
-
-                    entry.Value = csvEntry.MasterText;
-
-                    var metaData = entry.GetMetadata<BakeryMetaData>();
-
-                    if (metaData == null)
-                    {
-                        metaData = new();
-                        entry.AddMetadata(metaData);
-                    }
-
-                    metaData.Context = csvEntry.Context;
-                    metaData.MaxLength = csvEntry.MaxLength;
-                    metaData.CommentToTranslator = csvEntry.Comments;
-                    metaData.Scope = csvEntry.Table;
-                    metaData.IsFuzzy = isFuzzy;
-                    EditorUtility.SetDirty(table);
-                }
+                metaData = new();
+                entry.AddMetadata(metaData);
             }
+
+            metaData.Context = csvEntry.Context;
+            metaData.MaxLength = csvEntry.MaxLength;
+            metaData.CommentToTranslator = csvEntry.Comments;
+            metaData.Scope = csvEntry.Table;
+            metaData.IsFuzzy = isFuzzy;
+            EditorUtility.SetDirty(table);
         }
 
         private bool GetTable(CsvEntry entry, string localeCode, out StringTable table)
