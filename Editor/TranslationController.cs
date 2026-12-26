@@ -46,14 +46,15 @@ namespace Bakery.Translate
         private async Task<List<CsvEntry>> ImportMasterEntries()
         {
             List<CsvEntry> masterTextEntries = new();
-            Debug.Log("=== Syncing Master Text");
 
             foreach (var sheet in _sheetList)
             {
                 var sheetEntries = await ImportSheet(sheet);
                 masterTextEntries.AddRange(sheetEntries);
-                Debug.Log($"==== Table: {sheet}");
+                Debug.Log($"==== Table: {sheet} Imported");
+                await Task.Delay(1000);
             }
+
             return masterTextEntries;
         }
 
