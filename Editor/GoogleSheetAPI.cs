@@ -45,15 +45,13 @@ namespace Bakery.Translate
             Debug.Log($"Dowloading Csv sheet {sheetName}");
             while (!request.IsCompleted)
             {
-                await Task.Delay(100);
-                Debug.Log(".");
+                await Task.Delay(200);
                 if (Time.time - startTime > TimeOut)
                 {
                     Debug.LogWarning("Request Timed Out");
                     return null;
                 }
             }
-
             try
             {
                 CsvFile csv = new() { Raw = request.Result };
